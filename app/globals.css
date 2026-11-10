@@ -24,3 +24,41 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.campaign-shell {
+  background: #2c3e50;
+}
+.campaign-cover {
+  background-color: #1c2935;
+  background-position: center;
+  background-size: cover;
+}
+.cover-0 {
+  background-image:
+    linear-gradient(145deg, rgba(22, 43, 63, 0.15), rgba(5, 12, 20, 0.8)),
+    radial-gradient(circle at 70% 30%, #73889b 0 3%, transparent 4%),
+    linear-gradient(
+      135deg,
+      #172a3b 10%,
+      #53657a 45%,
+      #101b29 46%,
+      #1a2632 70%,
+      #080f17
+    );
+}
+.cover-1 {
+  background-image:
+    linear-gradient(145deg, rgba(11, 37, 27, 0.1), rgba(3, 13, 11, 0.8)),
+    radial-gradient(ellipse at 30% 40%, #78946c 0 4%, transparent 5%),
+    linear-gradient(
+      120deg,
+      #132c24,
+      #4c654e 42%,
+      #0c1b19 43%,
+      #243d2a 70%,
+      #081512
+    );
+}
+.cover-2 {
+  background-image: linear-gradient(145deg, #f7f7f7, #fff);
+}

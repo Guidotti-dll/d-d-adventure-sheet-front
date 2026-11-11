@@ -14,8 +14,8 @@ import {
   clearRememberedEmail,
   getRememberedEmail,
   saveRememberedEmail,
-  saveSession,
 } from "@/lib/auth/session";
+import { authStore } from "@/lib/auth/authStore";
 import { zodResolver } from "@/lib/forms/zodResolver";
 import { loginSchema, type LoginFormValues } from "@/lib/validation/auth";
 import { authService } from "@/services/authService";
@@ -57,7 +57,7 @@ export function SignInForm() {
         password: values.password,
       });
 
-      saveSession(data.token, values.rememberMe);
+      authStore.setSession(data.token, data.user, values.rememberMe);
 
       if (values.rememberMe) {
         saveRememberedEmail(values.email);
@@ -65,7 +65,7 @@ export function SignInForm() {
         clearRememberedEmail();
       }
 
-      router.push("/campaigns");
+      router.push("/dashboard/campaigns");
     } catch (error) {
       setSubmitError(
         getApiErrorMessage(error, "Não foi possível entrar. Tente novamente."),

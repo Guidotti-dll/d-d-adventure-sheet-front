@@ -1,3 +1,5 @@
+import { DiceIcon } from "@/components/icons";
+
 export function AuthBrand() {
   return (
     <div className="mb-10 flex flex-col items-center text-center">
@@ -13,8 +15,7 @@ export function AuthBrand() {
     </div>
   );
 }
-
-function DiceIcon() {
+/*
   return (
     <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden>
       <rect
@@ -32,4 +33,4 @@ function DiceIcon() {
       <circle cx="20.8" cy="20.8" r="1.35" fill="#f05a4a" />
     </svg>
   );
-}
+*/

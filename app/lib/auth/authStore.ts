@@ -37,7 +37,9 @@ export const authStore = {
   },
   subscribe(listener: () => void) {
     listeners.add(listener);
-    return () => listeners.delete(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   },
   setSession(token: string, user: User, persist: boolean) {
     saveSession(token, persist);

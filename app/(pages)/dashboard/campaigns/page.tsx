@@ -7,30 +7,8 @@ import {
   type Campaign,
   type CampaignStatus,
 } from "@/services/campaignService";
-
-const previewCampaigns: Campaign[] = [
-  {
-    id: "strahd",
-    name: "A Maldição de Strahd",
-    status: "ONGOING",
-    description: "Uma névoa densa cobre o caminho...",
-    startedAt: "2025-09-20",
-  },
-  {
-    id: "minas",
-    name: "Minas Perdidas de Phandelver",
-    status: "ONGOING",
-    description: "A trilha para Phandalin começa aqui.",
-    startedAt: "2025-09-21",
-  },
-  {
-    id: "cidadela",
-    name: "A Cidadela Sem Sol",
-    status: "PAUSED",
-    description: "Uma antiga cidadela guarda seus segredos.",
-    startedAt: "2025-09-01",
-  },
-];
+import { FilterIcon, PlusIcon, SearchIcon } from "@/components/icons";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const statusLabels: Record<CampaignStatus, string> = {
   PLANNING: "A definir",
@@ -48,7 +26,9 @@ const statusColors: Record<CampaignStatus, string> = {
 };
 
 export default function CampaignsPage() {
-  const [campaigns, setCampaigns] = useState<Campaign[]>(previewCampaigns);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<CampaignStatus | "ALL">(
@@ -60,9 +40,14 @@ export default function CampaignsPage() {
     campaignsService
       .list()
       .then((result) => {
-        if (active && result.length > 0) setCampaigns(result);
+        if (active) setCampaigns(result);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -90,13 +75,12 @@ export default function CampaignsPage() {
               Campanhas
             </h1>
           </div>
-          <button
-            type="button"
+          <Link
             className="flex items-center gap-2 rounded-lg bg-[#f05245] px-3.5 py-2 text-sm font-bold shadow-lg shadow-red-950/20 transition hover:bg-[#ff6254]"
-            aria-label="Criar nova campanha"
+            href={`/dashboard/campaigns/new`}
           >
             <PlusIcon /> Nova
-          </button>
+          </Link>
         </header>
         <section className="mt-5 flex gap-3" aria-label="Busca e filtros">
           <label className="relative block flex-1">
@@ -109,15 +93,15 @@ export default function CampaignsPage() {
             />
           </label>
           <div className="relative">
-            <button
-              type="button"
+            <Link
+              href="/dashboard/campaigns/new"
               onClick={() => setFilterOpen((open) => !open)}
               className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-500/80 bg-[#1d2b39] text-slate-300 transition hover:border-slate-300"
               aria-label="Filtrar campanhas"
               aria-expanded={filterOpen}
             >
               <FilterIcon />
-            </button>
+            </Link>
             {filterOpen && (
               <div className="absolute right-0 top-12 z-10 w-44 rounded-lg border border-slate-600 bg-[#1d2b39] p-1.5 shadow-xl">
                 {(
@@ -140,10 +124,16 @@ export default function CampaignsPage() {
           </div>
         </section>
         <main className="mt-4 space-y-4">
-          {filteredCampaigns.map((campaign, index) => (
+          {loading && <CampaignListSkeleton />}
+          {!loading && !loadError && filteredCampaigns.map((campaign, index) => (
             <CampaignCard campaign={campaign} index={index} key={campaign.id} />
           ))}
-          {filteredCampaigns.length === 0 && (
+          {!loading && loadError && (
+            <div className="rounded-xl border border-red-400/50 bg-[#243544] px-5 py-12 text-center text-sm text-red-300">
+              Não foi possível carregar as campanhas.
+            </div>
+          )}
+          {!loading && !loadError && filteredCampaigns.length === 0 && (
             <div className="rounded-xl border border-slate-600 bg-[#243544] px-5 py-12 text-center text-sm text-slate-400">
               Nenhuma campanha encontrada.
             </div>
@@ -161,16 +151,6 @@ function CampaignCard({
   campaign: Campaign;
   index: number;
 }) {
-  const progress =
-    campaign.status === "COMPLETED"
-      ? 100
-      : campaign.status === "PAUSED"
-        ? 24
-        : index === 0
-          ? 64
-          : index === 1
-            ? 44
-            : 24;
   const date = campaign.startedAt
     ? new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" })
         .format(new Date(campaign.startedAt))
@@ -200,26 +180,29 @@ function CampaignCard({
           <p className="mt-0.5 truncate text-xs text-slate-400">
             {campaign.description || "Nenhuma descrição adicionada."}
           </p>
-          <div className="mt-1 flex items-center gap-2 text-xs">
-            <span className="text-slate-400">
-              {campaign.status === "PLANNING" ? "0" : index + 3} jogadores
-            </span>
-            <span className="text-slate-600">•</span>
-            <span className="text-emerald-400">{date}</span>
-          </div>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[#182530]">
-            <div
-              className="h-full rounded-full bg-[#f05245]"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          <div className="mt-1 text-xs text-emerald-400">{date}</div>
         </div>
       </div>
     </Link>
   );
 }
 
-const iconProps = {
+function CampaignListSkeleton() {
+  return <>
+    {Array.from({ length: 3 }, (_, index) => (
+      <div key={index} className="flex items-center gap-3 rounded-xl border border-slate-500/80 bg-[#243544] p-2" aria-label="Carregando campanha">
+        <Skeleton className="h-16 w-16 shrink-0 rounded-lg" />
+        <div className="min-w-0 flex-1 space-y-2 py-1">
+          <div className="flex items-center justify-between gap-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-4 w-20" /></div>
+          <Skeleton className="h-3 w-4/5" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+    ))}
+  </>;
+}
+
+/* const iconProps = {
   width: 21,
   height: 21,
   fill: "none",
@@ -235,25 +218,4 @@ function PlusIcon() {
       <path d="M12 5v14M5 12h14" />
     </svg>
   );
-}
-function SearchIcon() {
-  return (
-    <svg
-      {...iconProps}
-      className="absolute left-3 top-2.5 h-4 w-4 text-slate-500"
-    >
-      <circle cx="10.8" cy="10.8" r="6.8" />
-      <path d="m16 16 4 4" />
-    </svg>
-  );
-}
-function FilterIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M4 6h16M7 12h10M10 18h4" />
-      <circle cx="8" cy="6" r="1.5" fill="currentColor" stroke="none" />
-      <circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="18" r="1.5" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
+} */

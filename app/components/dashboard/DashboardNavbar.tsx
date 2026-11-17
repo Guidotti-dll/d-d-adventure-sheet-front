@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BookIcon, GridIcon, MenuIcon, SwordsIcon, UserIcon } from "@/components/icons";
 
 const navItems = [
   { label: "Painel", href: "/dashboard", icon: <GridIcon /> },
@@ -41,7 +42,7 @@ export default function DashboardNavbar() {
   );
 }
 
-const iconProps = {
+/* const iconProps = {
   width: 21,
   height: 21,
   fill: "none",
@@ -56,4 +57,4 @@ function GridIcon() { return <svg {...iconProps}><rect x="4" y="4" width="7" hei
 function SwordsIcon() { return <svg {...iconProps}><path d="m5 5 14 14M19 5 5 19M7 7l3 3M17 7l-3 3" /></svg>; }
 function UserIcon() { return <svg {...iconProps}><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c.8-3.3 3.3-5 7.5-5s6.7 1.7 7.5 5" /></svg>; }
 function BookIcon() { return <svg {...iconProps}><path d="M4 5.5c2.8-.8 5.2-.3 8 1.5v12c-2.8-1.8-5.2-2.3-8-1.5zM20 5.5c-2.8-.8-5.2-.3-8 1.5v12c2.8-1.8 5.2-2.3 8-1.5z" /></svg>; }
-function MenuIcon() { return <svg {...iconProps}><path d="M4 6h16M4 12h16M4 18h16" /></svg>; }
+function MenuIcon() { return <svg {...iconProps}><path d="M4 6h16M4 12h16M4 18h16" /></svg>; } */
